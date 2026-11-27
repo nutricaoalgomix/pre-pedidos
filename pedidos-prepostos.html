@@ -611,14 +611,17 @@ body::before {
     <div class="header-sub" style="opacity:.85;font-size:12px">Pedidos de Prepostos</div>
 
   </div>
-  <button class="cart-btn" id="cartHeaderBtn" aria-label="Ver carrinho">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-    </svg>
-    <span id="headerCartCount">0</span>
-    <span class="cart-badge" id="cartBadge">0</span>
-  </button>
+  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+    <button id="themeToggleBtn" aria-label="Alternar tema" style="background:rgba(255,255,255,.18);border:none;border-radius:50%;color:#fff;cursor:pointer;width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;transition:background .15s" onclick="toggleTheme()">☀️</button>
+    <button class="cart-btn" id="cartHeaderBtn" aria-label="Ver carrinho">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+      </svg>
+      <span id="headerCartCount">0</span>
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+  </div>
 </header>
 
 <!-- Info bar: customer + payment condition -->
@@ -776,6 +779,34 @@ function renderCategories() {
   });
 }
 
+function toggleTheme() {
+  const root = document.documentElement;
+  const btn = document.getElementById('themeToggleBtn');
+  const current = root.getAttribute('data-theme');
+  const isDark = current === 'dark' || (!current && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if (isDark) {
+    root.setAttribute('data-theme', 'light');
+    btn.textContent = '🌙';
+    localStorage.setItem('theme', 'light');
+  } else {
+    root.setAttribute('data-theme', 'dark');
+    btn.textContent = '☀️';
+    localStorage.setItem('theme', 'dark');
+  }
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem('theme');
+  const btn = document.getElementById('themeToggleBtn');
+  if (saved) {
+    document.documentElement.setAttribute('data-theme', saved);
+    if (btn) btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+  } else {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (btn) btn.textContent = prefersDark ? '☀️' : '🌙';
+  }
+})();
+
 function renderProducts() {
   const products = getFilteredProducts();
   const wrap = document.getElementById('productsWrap');
@@ -804,14 +835,14 @@ function renderProducts() {
     card.className = 'product-card' + (qty > 0 ? ' in-cart' : '');
     card.dataset.codigo = p.codigo;
     card.innerHTML = `
+      <div class="qty-control">
+        <button class="qty-btn minus" data-cod="${p.codigo}" data-action="minus" ${qty===0?'disabled':''} aria-label="Diminuir">−</button>
+        <span class="qty-display">${qty || ''}</span>
+        <button class="qty-btn plus" data-cod="${p.codigo}" data-action="plus" aria-label="Aumentar">+</button>
+      </div>
       <div class="product-info">
         <div class="product-name">${p.nome}</div>
         <div class="product-code">Cód. ${p.codigo}</div>
-      </div>
-      <div class="qty-control">
-        <button class="qty-btn plus" data-cod="${p.codigo}" data-action="plus" aria-label="Aumentar">+</button>
-        <span class="qty-display">${qty || ''}</span>
-        <button class="qty-btn minus" data-cod="${p.codigo}" data-action="minus" ${qty===0?'disabled':''} aria-label="Diminuir">−</button>
       </div>`;
     wrap.appendChild(card);
   });
